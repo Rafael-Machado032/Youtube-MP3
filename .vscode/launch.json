@@ -1,0 +1,36 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "1. Backend (NestJS)",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "start \"Backend NestJS\" cmd /k \"npm run start:dev\"",
+            "cwd": "${workspaceFolder}/backend"
+        },
+        {
+            "name": "2. Frontend (Next.js)",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "start \"Frontend NextJS\" cmd /k \"npm run dev\"",
+            "cwd": "${workspaceFolder}/frontend"
+        },
+        {
+            "name": "3. Abrir Navegador",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:3000",
+            "webRoot": "${workspaceFolder}/frontend"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Rodar Tudo (Back + Front + Chrome)",
+            "configurations": [
+                "1. Backend (NestJS)",
+                "2. Frontend (Next.js)",
+                "3. Abrir Navegador"
+            ]
+        }
+    ]
+}
