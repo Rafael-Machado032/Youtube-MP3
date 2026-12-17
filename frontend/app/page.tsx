@@ -27,7 +27,6 @@ export default function Home() {
     streamUrl: string;
   } | null>(null);
   const [carregandoPreviewId, setCarregandoPreviewId] = useState<string | null>(null);
-
   async function handleBuscar(e: React.FormEvent) {
     e.preventDefault();
     if (!url.trim()) return;
@@ -146,61 +145,99 @@ export default function Home() {
     setProgressoTexto('Todos os downloads selecionados foram concluídos!');
   }
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center p-6">
-      <div className="w-full max-w-2xl bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl mt-6">
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-white">Extrator de Áudio & Playlist</h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            MP3 Alta Qualidade (320kbps) com Capa e Metadados ID3
+    <main className="relative min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center p-4 sm:p-6 overflow-x-hidden selection:bg-rose-500/30 selection:text-rose-200">
+      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-gradient-to-tr from-red-600/20 via-rose-500/10 to-transparent blur-3xl rounded-full" />
+
+      <div className="relative w-full max-w-2xl bg-zinc-900/75 backdrop-blur-xl border border-zinc-800/80 rounded-3xl p-6 sm:p-8 shadow-[0_0_50px_-12px_rgba(0,0,0,0.8)] my-6">
+        <div className="flex flex-col items-center text-center mb-8">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 flex items-center justify-center shadow-lg shadow-red-600/25 mb-4 ring-1 ring-white/10">
+            <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+            Extrator de Áudio & Playlist
+          </h1>
+          <p className="text-sm text-zinc-400 mt-1.5 max-w-md">
+            Baixe músicas individuais ou playlists completas em alta fidelidade com capa e tags organizadas.
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/70">
+              MP3 320kbps
+            </span>
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/70">
+              Capa HD Embutida
+            </span>
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/70">
+              Metadados ID3
+            </span>
+          </div>
         </div>
 
-        <form onSubmit={handleBuscar} className="flex gap-2">
-          <input
-            type="url"
-            placeholder="Colar link do vídeo ou playlist..."
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            disabled={buscando || baixando}
-            className="flex-1 px-4 py-3 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-600 disabled:opacity-50"
-          />
+        <form onSubmit={handleBuscar} className="relative flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-500">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+            </div>
+            <input
+              type="url"
+              placeholder="Cole o link do vídeo ou da playlist aqui..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              disabled={buscando || baixando}
+              className="w-full pl-11 pr-4 py-3.5 bg-zinc-950/90 border border-zinc-800 rounded-2xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20 transition disabled:opacity-50"
+            />
+          </div>
+
           <button
             type="submit"
             disabled={buscando || baixando}
-            className="px-6 py-3 bg-red-600 hover:bg-red-700 disabled:bg-zinc-700 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 min-w-35 cursor-pointer"
+            className="px-6 py-3.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 disabled:from-zinc-800 disabled:to-zinc-800 text-white text-sm font-semibold rounded-2xl shadow-lg shadow-red-600/20 disabled:shadow-none transition flex items-center justify-center gap-2 min-w-[130px] cursor-pointer"
           >
             {buscando ? (
               <>
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>Buscando...</span>
+                <span>Buscando</span>
               </>
             ) : (
-              'Carregar'
+              <>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>Carregar</span>
+              </>
             )}
           </button>
         </form>
 
         {erro && (
-          <div className="mt-4 p-3 rounded-xl bg-red-950/50 border border-red-900 text-red-300 text-sm text-center">
-            {erro}
+          <div className="mt-5 p-3.5 rounded-2xl bg-red-950/40 border border-red-900/70 text-red-300 text-xs sm:text-sm flex items-center justify-center gap-2">
+            <span>{erro}</span>
           </div>
         )}
 
         {previewAtivo && (
-          <div className="mt-5 p-4 rounded-xl bg-zinc-950 border border-zinc-700 shadow-lg">
+          <div className="mt-6 p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800 shadow-inner">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-red-400 font-semibold uppercase tracking-wider">
-                Pré-escuta
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                <span className="text-[11px] text-red-400 font-bold uppercase tracking-wider">
+                  Pré-escuta Ativa
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setPreviewAtivo(null)}
-                className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+                className="text-xs text-zinc-400 hover:text-white px-2 py-0.5 rounded-lg hover:bg-zinc-800 transition cursor-pointer"
               >
                 Fechar ✕
               </button>
             </div>
-            <p className="text-sm text-zinc-200 font-medium truncate mb-3">
+            <p className="text-sm text-zinc-100 font-medium truncate mb-3">
               {previewAtivo.title}
             </p>
             <audio
@@ -208,65 +245,60 @@ export default function Home() {
               src={previewAtivo.streamUrl}
               controls
               autoPlay
-              className="w-full h-9"
+              className="w-full h-9 rounded-lg"
             />
           </div>
         )}
 
         {(baixando || progressoTexto) && (
-          <div className="mt-5 p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-            <div className="flex justify-between items-center text-xs mb-2">
+          <div className="mt-6 p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800">
+            <div className="flex justify-between items-center text-xs mb-2.5">
               <span className="text-zinc-300 font-medium truncate pr-4">
                 {progressoTexto}
               </span>
-              <span className="text-emerald-400 font-bold shrink-0">
+              <span className="text-emerald-400 font-bold shrink-0 bg-emerald-500/10 px-2 py-0.5 rounded-md">
                 {porcentagem}%
               </span>
             </div>
 
-            <div className="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all duration-500 rounded-full ${baixando ? 'bg-emerald-500 animate-pulse' : 'bg-emerald-500'
+                className={`h-full transition-all duration-500 rounded-full bg-gradient-to-r from-emerald-600 to-teal-400 ${baixando ? 'animate-pulse' : ''
                   }`}
                 style={{ width: `${porcentagem}%` }}
               />
             </div>
           </div>
         )}
-
-        {videos.length > 0 && (
-          <div className="mt-6">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+        {videos.length > 0 ? (
+          <div className="mt-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-zinc-800/80">
               <button
                 type="button"
                 onClick={toggleTodos}
                 disabled={baixando}
-                className="text-sm text-zinc-400 hover:text-white transition cursor-pointer"
+                className="text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition cursor-pointer flex items-center gap-2"
               >
+                <span className="w-2 h-2 rounded-full bg-zinc-600" />
                 {selecionados.length === videos.length
                   ? 'Desmarcar todos'
                   : 'Marcar todos'}{' '}
-                ({selecionados.length}/{videos.length})
+                <span className="text-zinc-500">
+                  ({selecionados.length}/{videos.length})
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={handleBaixarSelecionados}
                 disabled={baixando || selecionados.length === 0}
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-zinc-800 disabled:to-zinc-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-lg shadow-emerald-600/20 disabled:shadow-none transition flex items-center gap-2 cursor-pointer"
               >
-                {baixando ? (
-                  <>
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Baixando...</span>
-                  </>
-                ) : (
-                  `Baixar Selecionados (${selecionados.length})`
-                )}
+                {baixando ? 'Baixando...' : `Baixar Selecionados (${selecionados.length})`}
               </button>
             </div>
 
-            <div className="mt-4 max-h-96 overflow-y-auto space-y-2 pr-1">
+            <div className="mt-4 max-h-96 overflow-y-auto space-y-2.5 pr-1">
               {videos.map((video, index) => {
                 const marcado = selecionados.includes(video.id);
                 const tocandoEste = previewAtivo?.id === video.id;
@@ -275,11 +307,10 @@ export default function Home() {
                 return (
                   <div
                     key={`${video.id}-${index}`}
-
                     onClick={() => !baixando && toggleSelecao(video.id)}
-                    className={`flex items-center gap-3 p-2.5 rounded-xl border transition cursor-pointer ${marcado
-                        ? 'bg-zinc-800/70 border-zinc-700'
-                        : 'bg-zinc-950/50 border-zinc-800/50 opacity-60'
+                    className={`flex items-center gap-3 p-2.5 rounded-2xl border transition-all cursor-pointer ${marcado
+                        ? 'bg-zinc-800/60 border-zinc-700/80 hover:border-zinc-600'
+                        : 'bg-zinc-950/40 border-zinc-800/40 opacity-55 hover:opacity-80'
                       }`}
                   >
                     <input
@@ -287,7 +318,7 @@ export default function Home() {
                       checked={marcado}
                       onChange={() => { }}
                       disabled={baixando}
-                      className="w-4 h-4 accent-red-600 cursor-pointer shrink-0"
+                      className="w-4 h-4 accent-red-600 cursor-pointer shrink-0 rounded"
                     />
                     <div className="relative w-20 h-12 shrink-0">
                       <Image
@@ -297,9 +328,9 @@ export default function Home() {
                         height={48}
                         unoptimized
                         loading="lazy"
-                        className="w-full h-full object-cover rounded-lg bg-zinc-800"
+                        className="w-full h-full object-cover rounded-xl bg-zinc-800"
                       />
-                      <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] font-medium px-1 rounded">
+                      <span className="absolute bottom-1 right-1 bg-black/85 text-white text-[10px] font-medium px-1.5 py-0.5 rounded-md">
                         {video.duration}
                       </span>
                     </div>
@@ -311,9 +342,9 @@ export default function Home() {
                       onClick={(e) => handlePreview(e, video)}
                       disabled={carregandoEste}
                       title="Ouvir prévia"
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0 cursor-pointer ${tocandoEste
-                          ? 'bg-red-600 text-white'
-                          : 'bg-zinc-900 hover:bg-zinc-700 text-zinc-300 border border-zinc-700'
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer ${tocandoEste
+                          ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
+                          : 'bg-zinc-900/90 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/80'
                         }`}
                     >
                       {carregandoEste ? '...' : tocandoEste ? 'Parar' : '▶ Ouvir'}
@@ -327,13 +358,34 @@ export default function Home() {
                   type="button"
                   onClick={handleCarregarMais}
                   disabled={carregandoMais || baixando}
-                  className="w-full mt-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-zinc-200 text-xs font-semibold rounded-xl border border-zinc-700 transition cursor-pointer"
+                  className="w-full mt-3 py-3 bg-zinc-800/80 hover:bg-zinc-700/80 disabled:opacity-50 text-zinc-200 text-xs font-semibold rounded-2xl border border-zinc-700/80 transition cursor-pointer"
                 >
                   {carregandoMais
                     ? 'Carregando mais 50...'
                     : `Carregar mais 50 (${videos.length} de ${totalVideos})`}
                 </button>
               )}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-8 pt-6 border-t border-zinc-800/60 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div className="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800/60">
+              <div className="text-red-400 font-bold text-xs mb-1">1. Cole o Link</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Suporta vídeos únicos ou playlists inteiras.
+              </p>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800/60">
+              <div className="text-red-400 font-bold text-xs mb-1">2. Ouça e Selecione</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Teste a prévia e marque só o que quiser.
+              </p>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-zinc-950/60 border border-zinc-800/60">
+              <div className="text-red-400 font-bold text-xs mb-1">3. Baixe em MP3</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Download automático em 320kbps com capa.
+              </p>
             </div>
           </div>
         )}
