@@ -146,17 +146,17 @@ export default function Home() {
   }
   return (
     <main className="relative min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center p-4 sm:p-6 overflow-x-hidden selection:bg-rose-500/30 selection:text-rose-200">
-      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-gradient-to-tr from-red-600/20 via-rose-500/10 to-transparent blur-3xl rounded-full" />
+      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-125 h-75 bg-linear-to-tr from-red-600/20 via-rose-500/10 to-transparent blur-3xl rounded-full" />
 
       <div className="relative w-full max-w-2xl bg-zinc-900/75 backdrop-blur-xl border border-zinc-800/80 rounded-3xl p-6 sm:p-8 shadow-[0_0_50px_-12px_rgba(0,0,0,0.8)] my-6">
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 flex items-center justify-center shadow-lg shadow-red-600/25 mb-4 ring-1 ring-white/10">
+          <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-red-500 to-rose-700 flex items-center justify-center shadow-lg shadow-red-600/25 mb-4 ring-1 ring-white/10">
             <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
             </svg>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-linear-to-r from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
             Extrator de Áudio & Playlist
           </h1>
           <p className="text-sm text-zinc-400 mt-1.5 max-w-md">
@@ -196,7 +196,7 @@ export default function Home() {
           <button
             type="submit"
             disabled={buscando || baixando}
-            className="px-6 py-3.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 disabled:from-zinc-800 disabled:to-zinc-800 text-white text-sm font-semibold rounded-2xl shadow-lg shadow-red-600/20 disabled:shadow-none transition flex items-center justify-center gap-2 min-w-[130px] cursor-pointer"
+            className="px-6 py-3.5 bg-linear-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 disabled:from-zinc-800 disabled:to-zinc-800 text-white text-sm font-semibold rounded-2xl shadow-lg shadow-red-600/20 disabled:shadow-none transition flex items-center justify-center gap-2 min-w-32.5 cursor-pointer"
           >
             {buscando ? (
               <>
@@ -263,7 +263,7 @@ export default function Home() {
 
             <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all duration-500 rounded-full bg-gradient-to-r from-emerald-600 to-teal-400 ${baixando ? 'animate-pulse' : ''
+                className={`h-full transition-all duration-500 rounded-full bg-linear-to-r from-emerald-600 to-teal-400 ${baixando ? 'animate-pulse' : ''
                   }`}
                 style={{ width: `${porcentagem}%` }}
               />
@@ -292,7 +292,7 @@ export default function Home() {
                 type="button"
                 onClick={handleBaixarSelecionados}
                 disabled={baixando || selecionados.length === 0}
-                className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-zinc-800 disabled:to-zinc-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-lg shadow-emerald-600/20 disabled:shadow-none transition flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-zinc-800 disabled:to-zinc-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-lg shadow-emerald-600/20 disabled:shadow-none transition flex items-center gap-2 cursor-pointer"
               >
                 {baixando ? 'Baixando...' : `Baixar Selecionados (${selecionados.length})`}
               </button>
