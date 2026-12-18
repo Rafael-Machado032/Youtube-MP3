@@ -3,7 +3,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import * as path from 'path';
 import * as fs from 'fs';
-import * as os from 'os'
+import * as os from 'os';
 
 const execFileAsync = promisify(execFile);
 
@@ -23,7 +23,10 @@ export interface PlaylistInfoResponse {
 @Injectable()
 export class AudioService {
   private getYtDlpPath(): string {
-    return path.join(process.cwd(), 'bin', 'yt-dlp.exe');
+    if (process.platform === 'win32') {
+      return path.join(process.cwd(), 'bin', 'yt-dlp.exe');
+    }
+    return 'yt-dlp';
   }
 
   private formatarDuracao(segundos?: number): string {
@@ -132,9 +135,7 @@ export class AudioService {
       fs.mkdirSync(tempDir);
     }
 
-    const binDir = path.join(process.cwd(), 'bin');
     const ytDlpPath = this.getYtDlpPath();
-
     const nomeTemp = `audio_${Date.now()}.mp3`;
     const caminhoArquivo = path.join(tempDir, nomeTemp);
 
@@ -151,10 +152,8 @@ export class AudioService {
           .replace(/[\\/:*?"<>|]/g, '')
           .replace(/\s+/g, ' ') || 'audio_extraido';
 
-      await execFileAsync(ytDlpPath, [
+      const args = [
         '--no-playlist',
-        '--ffmpeg-location',
-        binDir,
         '-x',
         '--audio-format',
         'mp3',
@@ -167,9 +166,14 @@ export class AudioService {
         '-o',
         caminhoArquivo,
         url,
-      ],
-        { maxBuffer: 1024 * 1024 * 50 },
-      );
+      ];
+
+      if (process.platform === 'win32') {
+        const binDir = path.join(process.cwd(), 'bin');
+        args.unshift('--ffmpeg-location', binDir);
+      }
+
+      await execFileAsync(ytDlpPath, args, { maxBuffer: 1024 * 1024 * 50 });
 
       return { caminhoArquivo, titulo: tituloLimpo };
     } catch (error) {
