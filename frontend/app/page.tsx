@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import {
   VideoItem,
@@ -8,6 +8,31 @@ import {
   buscarPreviewAudio,
   baixarArquivoAudio,
 } from '@/services/audioService';
+
+function converterDuracaoParaSegundos(duracao: string): number {
+  if (!duracao || duracao === '--:--') return 0;
+  const partes = duracao.split(':').map(Number);
+  if (partes.some(isNaN)) return 0;
+
+  if (partes.length === 3) {
+    return partes[0] * 3600 + partes[1] * 60 + partes[2];
+  }
+  if (partes.length === 2) {
+    return partes[0] * 60 + partes[1];
+  }
+  return 0;
+}
+
+function formatarTempoTotal(totalSegundos: number): string {
+  const horas = Math.floor(totalSegundos / 3600);
+  const minutos = Math.floor((totalSegundos % 3600) / 60);
+  const segundos = totalSegundos % 60;
+
+  if (horas > 0) {
+    return `${horas}h ${String(minutos).padStart(2, '0')}m ${String(segundos).padStart(2, '0')}s`;
+  }
+  return `${minutos}m ${String(segundos).padStart(2, '0')}s`;
+}
 
 export default function Home() {
   const [url, setUrl] = useState('');
@@ -27,6 +52,15 @@ export default function Home() {
     streamUrl: string;
   } | null>(null);
   const [carregandoPreviewId, setCarregandoPreviewId] = useState<string | null>(null);
+
+  const tempoTotalFormatado = useMemo(() => {
+    const totalSegundos = videos
+      .filter((v) => selecionados.includes(v.id))
+      .reduce((acc, video) => acc + converterDuracaoParaSegundos(video.duration), 0);
+
+    return formatarTempoTotal(totalSegundos);
+  }, [videos, selecionados]);
+
   async function handleBuscar(e: React.FormEvent) {
     e.preventDefault();
     if (!url.trim()) return;
@@ -270,23 +304,32 @@ export default function Home() {
             </div>
           </div>
         )}
+
         {videos.length > 0 ? (
           <div className="mt-7">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-zinc-800/80">
-              <button
-                type="button"
-                onClick={toggleTodos}
-                disabled={baixando}
-                className="text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition cursor-pointer flex items-center gap-2"
-              >
-                <span className="w-2 h-2 rounded-full bg-zinc-600" />
-                {selecionados.length === videos.length
-                  ? 'Desmarcar todos'
-                  : 'Marcar todos'}{' '}
-                <span className="text-zinc-500">
-                  ({selecionados.length}/{videos.length})
+              <div className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  onClick={toggleTodos}
+                  disabled={baixando}
+                  className="text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition cursor-pointer flex items-center gap-2"
+                >
+                  <span className="w-2 h-2 rounded-full bg-zinc-600" />
+                  {selecionados.length === videos.length
+                    ? 'Desmarcar todos'
+                    : 'Marcar todos'}{' '}
+                  <span className="text-zinc-500">
+                    ({selecionados.length}/{videos.length})
+                  </span>
+                </button>
+                <span className="text-xs text-zinc-400 pl-4">
+                  Duração selecionada:{' '}
+                  <strong className="text-zinc-200 font-semibold">
+                    {tempoTotalFormatado}
+                  </strong>
                 </span>
-              </button>
+              </div>
 
               <button
                 type="button"
@@ -309,8 +352,8 @@ export default function Home() {
                     key={`${video.id}-${index}`}
                     onClick={() => !baixando && toggleSelecao(video.id)}
                     className={`flex items-center gap-3 p-2.5 rounded-2xl border transition-all cursor-pointer ${marcado
-                        ? 'bg-zinc-800/60 border-zinc-700/80 hover:border-zinc-600'
-                        : 'bg-zinc-950/40 border-zinc-800/40 opacity-55 hover:opacity-80'
+                      ? 'bg-zinc-800/60 border-zinc-700/80 hover:border-zinc-600'
+                      : 'bg-zinc-950/40 border-zinc-800/40 opacity-55 hover:opacity-80'
                       }`}
                   >
                     <input
@@ -343,8 +386,8 @@ export default function Home() {
                       disabled={carregandoEste}
                       title="Ouvir prévia"
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer ${tocandoEste
-                          ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
-                          : 'bg-zinc-900/90 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/80'
+                        ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
+                        : 'bg-zinc-900/90 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/80'
                         }`}
                     >
                       {carregandoEste ? '...' : tocandoEste ? 'Parar' : '▶ Ouvir'}
