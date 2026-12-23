@@ -44,6 +44,7 @@ export default function Home() {
   const [baixando, setBaixando] = useState(false);
   const [progressoTexto, setProgressoTexto] = useState('');
   const [porcentagem, setPorcentagem] = useState(0);
+  const [tempoRestante, setTempoRestante] = useState('');
   const [erro, setErro] = useState('');
 
   const [previewAtivo, setPreviewAtivo] = useState<{
@@ -149,35 +150,65 @@ export default function Home() {
     setBaixando(true);
     setErro('');
     setPorcentagem(5);
+    setTempoRestante('Calculando...');
 
-    for (let i = 0; i < fila.length; i++) {
-      const item = fila[i];
-      setProgressoTexto(`Baixando ${i + 1} de ${fila.length}: ${item.title}`);
+    const inicioLote = Date.now();
+    let concluidos = 0;
+    let indiceAtual = 0;
+    const LIMITE_SIMULTANEO = 2;
 
-      try {
-        const resultado = await baixarArquivoAudio(item.url, item.title);
+    async function baixarProximo() {
+      while (indiceAtual < fila.length) {
+        const i = indiceAtual++;
+        const item = fila[i];
 
-        if (resultado) {
-          const downloadUrl = window.URL.createObjectURL(resultado.blob);
-          const link = document.createElement('a');
-          link.href = downloadUrl;
-          link.download = resultado.nomeArquivo;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          window.URL.revokeObjectURL(downloadUrl);
+        setProgressoTexto(`Baixando (${concluidos + 1} de ${fila.length}): ${item.title}`);
+
+        try {
+          const resultado = await baixarArquivoAudio(item.url, item.title);
+
+          if (resultado) {
+            const downloadUrl = window.URL.createObjectURL(resultado.blob);
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = resultado.nomeArquivo;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(downloadUrl);
+          }
+        } catch (err) {
+          console.error(`Falha ao baixar ${item.title}`, err);
+        } finally {
+          concluidos++;
+          const perc = Math.round((concluidos / fila.length) * 100);
+          setPorcentagem(perc);
+
+          const faltam = fila.length - concluidos;
+          if (faltam > 0) {
+            const decorridoSeg = (Date.now() - inicioLote) / 1000;
+            const mediaPorItem = decorridoSeg / concluidos;
+            const restanteSeg = Math.round(mediaPorItem * faltam);
+            setTempoRestante(`Restante: ~${formatarTempoTotal(restanteSeg)}`);
+          } else {
+            setTempoRestante('');
+          }
         }
-      } catch (err) {
-        console.error(`Falha ao baixar ${item.title}`, err);
       }
-
-      const concluido = Math.round(((i + 1) / fila.length) * 100);
-      setPorcentagem(concluido);
     }
 
+    const trabalhadores = Array.from(
+      { length: Math.min(LIMITE_SIMULTANEO, fila.length) },
+      () => baixarProximo()
+    );
+
+    await Promise.all(trabalhadores);
+
     setBaixando(false);
+    setTempoRestante('');
     setProgressoTexto('Todos os downloads selecionados foram concluídos!');
   }
+
   return (
     <main className="relative min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center p-4 sm:p-6 overflow-x-hidden selection:bg-rose-500/30 selection:text-rose-200">
       <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-125 h-75 bg-linear-to-tr from-red-600/20 via-rose-500/10 to-transparent blur-3xl rounded-full" />
@@ -290,9 +321,16 @@ export default function Home() {
               <span className="text-zinc-300 font-medium truncate pr-4">
                 {progressoTexto}
               </span>
-              <span className="text-emerald-400 font-bold shrink-0 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                {porcentagem}%
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                {tempoRestante && (
+                  <span className="text-zinc-400 text-[11px] font-medium">
+                    {tempoRestante}
+                  </span>
+                )}
+                <span className="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-md">
+                  {porcentagem}%
+                </span>
+              </div>
             </div>
 
             <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
@@ -304,6 +342,7 @@ export default function Home() {
             </div>
           </div>
         )}
+
 
         {videos.length > 0 ? (
           <div className="mt-7">
