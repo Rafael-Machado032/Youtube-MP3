@@ -58,11 +58,14 @@ export default function Home() {
 
 
     const cancelarRef = useRef(false);
+    const abortControllerRef = useRef<AbortController | null>(null);
 
     function handleCancelarDownload() {
         cancelarRef.current = true;
-        setProgressoTexto('Cancelando downloads restantes...');
+        abortControllerRef.current?.abort(); // Corta as requisições ativas na hora!
+        setProgressoTexto('Cancelando downloads...');
     }
+
     const [erro, setErro] = useState('');
 
     const [previewAtivo, setPreviewAtivo] = useState<{
@@ -166,6 +169,8 @@ export default function Home() {
         if (fila.length === 0) return;
 
         cancelarRef.current = false;
+        abortControllerRef.current = new AbortController();
+
         setBaixando(true);
         setErro('');
         setPorcentagem(5);
@@ -184,7 +189,11 @@ export default function Home() {
                 setProgressoTexto(`Baixando (${concluidos + 1} de ${fila.length}): ${item.title}`);
 
                 try {
-                    const resultado = await baixarArquivoAudio(item.url, item.title);
+                    const resultado = await baixarArquivoAudio(
+                        item.url,
+                        item.title,
+                        abortControllerRef.current?.signal
+                    );
 
                     if (resultado && !cancelarRef.current) {
                         const downloadUrl = window.URL.createObjectURL(resultado.blob);
@@ -197,6 +206,7 @@ export default function Home() {
                         window.URL.revokeObjectURL(downloadUrl);
                     }
                 } catch (err) {
+                    if (err instanceof Error && err.name === 'AbortError') return;
                     console.error(`Falha ao baixar ${item.title}`, err);
                 } finally {
                     if (!cancelarRef.current) {
@@ -216,6 +226,7 @@ export default function Home() {
                 }
             }
         }
+
 
         const trabalhadores = Array.from(
             { length: Math.min(LIMITE_SIMULTANEO, fila.length) },

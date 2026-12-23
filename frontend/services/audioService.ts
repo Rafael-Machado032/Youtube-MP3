@@ -47,12 +47,14 @@ export async function buscarPreviewAudio(url: string): Promise<{ streamUrl: stri
 
 export async function baixarArquivoAudio(
     url: string,
-    tituloPadrao: string
+    tituloPadrao: string,
+    signal?: AbortSignal
 ): Promise<{ blob: Blob; nomeArquivo: string } | null> {
     const response = await fetch(`${API_URL}/audio/extract`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),
+        signal,
     });
 
     if (!response.ok) return null;
