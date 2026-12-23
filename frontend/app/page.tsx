@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import {
     VideoItem,
@@ -57,7 +57,12 @@ export default function Home() {
     }, [baixando, segundosRestantes]);
 
 
-    const [tempoRestante, setTempoRestante] = useState('');
+    const cancelarRef = useRef(false);
+
+    function handleCancelarDownload() {
+        cancelarRef.current = true;
+        setProgressoTexto('Cancelando downloads restantes...');
+    }
     const [erro, setErro] = useState('');
 
     const [previewAtivo, setPreviewAtivo] = useState<{
@@ -160,6 +165,7 @@ export default function Home() {
         const fila = videos.filter((v) => selecionados.includes(v.id));
         if (fila.length === 0) return;
 
+        cancelarRef.current = false;
         setBaixando(true);
         setErro('');
         setPorcentagem(5);
@@ -171,7 +177,7 @@ export default function Home() {
         const LIMITE_SIMULTANEO = 2;
 
         async function baixarProximo() {
-            while (indiceAtual < fila.length) {
+            while (indiceAtual < fila.length && !cancelarRef.current) {
                 const i = indiceAtual++;
                 const item = fila[i];
 
@@ -180,7 +186,7 @@ export default function Home() {
                 try {
                     const resultado = await baixarArquivoAudio(item.url, item.title);
 
-                    if (resultado) {
+                    if (resultado && !cancelarRef.current) {
                         const downloadUrl = window.URL.createObjectURL(resultado.blob);
                         const link = document.createElement('a');
                         link.href = downloadUrl;
@@ -193,17 +199,19 @@ export default function Home() {
                 } catch (err) {
                     console.error(`Falha ao baixar ${item.title}`, err);
                 } finally {
-                    concluidos++;
-                    const perc = Math.round((concluidos / fila.length) * 100);
-                    setPorcentagem(perc);
+                    if (!cancelarRef.current) {
+                        concluidos++;
+                        const perc = Math.round((concluidos / fila.length) * 100);
+                        setPorcentagem(perc);
 
-                    const faltam = fila.length - concluidos;
-                    if (faltam > 0) {
-                        const decorridoSeg = (Date.now() - inicioLote) / 1000;
-                        const mediaPorItem = decorridoSeg / concluidos;
-                        setSegundosRestantes(Math.round(mediaPorItem * faltam));
-                    } else {
-                        setSegundosRestantes(null);
+                        const faltam = fila.length - concluidos;
+                        if (faltam > 0) {
+                            const decorridoSeg = (Date.now() - inicioLote) / 1000;
+                            const mediaPorItem = decorridoSeg / concluidos;
+                            setSegundosRestantes(Math.round(mediaPorItem * faltam));
+                        } else {
+                            setSegundosRestantes(null);
+                        }
                     }
                 }
             }
@@ -218,8 +226,14 @@ export default function Home() {
 
         setBaixando(false);
         setSegundosRestantes(null);
-        setProgressoTexto('Todos os downloads selecionados foram concluídos!');
+
+        if (cancelarRef.current) {
+            setProgressoTexto(`Download cancelado. (${concluidos} de ${fila.length} concluídos)`);
+        } else {
+            setProgressoTexto('Todos os downloads selecionados foram concluídos!');
+        }
     }
+
 
 
     return (
@@ -351,6 +365,15 @@ export default function Home() {
                                 <span className="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-md">
                                     {porcentagem}%
                                 </span>
+                                {baixando && (
+                                    <button
+                                        type="button"
+                                        onClick={handleCancelarDownload}
+                                        className="px-2.5 py-0.5 bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-600/40 rounded-md text-[11px] font-semibold transition cursor-pointer"
+                                    >
+                                        Cancelar
+                                    </button>
+                                )}
                             </div>
                         </div>
 
@@ -366,6 +389,7 @@ export default function Home() {
                         </div>
                     </div>
                 )}
+
 
 
                 {videos.length > 0 ? (
