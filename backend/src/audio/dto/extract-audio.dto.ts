@@ -1,5 +1,6 @@
 import { IsNotEmpty, IsUrl, IsOptional, IsNumber, Min } from 'class-validator';
 
+
 export class ExtractAudioDto {
   @IsNotEmpty({ message: 'O link não pode estar vazio.' })
   @IsUrl({}, { message: 'Por favor, insira uma URL válida.' })

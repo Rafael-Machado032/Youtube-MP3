@@ -177,16 +177,18 @@ export default function Home() {
         setSegundosRestantes(null);
 
         const inicioLote = Date.now();
-        let concluidos = 0;
+        let processados = 0;
+        let sucessos = 0;
+        let falhas = 0;
         let indiceAtual = 0;
-        const LIMITE_SIMULTANEO = 2;
+        const LIMITE_SIMULTANEO = 1; // 1 por vez evita bloqueio do YouTube e sobrecarga na VPS
 
         async function baixarProximo() {
             while (indiceAtual < fila.length && !cancelarRef.current) {
                 const i = indiceAtual++;
                 const item = fila[i];
 
-                setProgressoTexto(`Baixando (${concluidos + 1} de ${fila.length}): ${item.title}`);
+                setProgressoTexto(`Baixando (${processados + 1} de ${fila.length}): ${item.title}`);
 
                 try {
                     const resultado = await baixarArquivoAudio(
@@ -204,20 +206,22 @@ export default function Home() {
                         link.click();
                         link.remove();
                         window.URL.revokeObjectURL(downloadUrl);
+                        sucessos++;
                     }
                 } catch (err) {
                     if (err instanceof Error && err.name === 'AbortError') return;
+                    falhas++;
                     console.error(`Falha ao baixar ${item.title}`, err);
                 } finally {
                     if (!cancelarRef.current) {
-                        concluidos++;
-                        const perc = Math.round((concluidos / fila.length) * 100);
+                        processados++;
+                        const perc = Math.round((processados / fila.length) * 100);
                         setPorcentagem(perc);
 
-                        const faltam = fila.length - concluidos;
+                        const faltam = fila.length - processados;
                         if (faltam > 0) {
                             const decorridoSeg = (Date.now() - inicioLote) / 1000;
-                            const mediaPorItem = decorridoSeg / concluidos;
+                            const mediaPorItem = decorridoSeg / processados;
                             setSegundosRestantes(Math.round(mediaPorItem * faltam));
                         } else {
                             setSegundosRestantes(null);
@@ -226,7 +230,6 @@ export default function Home() {
                 }
             }
         }
-
 
         const trabalhadores = Array.from(
             { length: Math.min(LIMITE_SIMULTANEO, fila.length) },
@@ -239,11 +242,15 @@ export default function Home() {
         setSegundosRestantes(null);
 
         if (cancelarRef.current) {
-            setProgressoTexto(`Download cancelado. (${concluidos} de ${fila.length} concluídos)`);
+            setProgressoTexto(`Download cancelado. (${sucessos} baixados de ${fila.length})`);
+        } else if (falhas > 0) {
+            setProgressoTexto(`Concluído com avisos: ${sucessos} baixados, ${falhas} falharam.`);
+            setErro(`O servidor retornou erro (500) em ${falhas} música(s). Verifique os logs do backend.`);
         } else {
             setProgressoTexto('Todos os downloads selecionados foram concluídos!');
         }
     }
+
 
 
 
