@@ -141,6 +141,8 @@ export class AudioService {
         const caminhoArquivo = path.join(tempDir, `audio_${idUnico}.mp3`);
 
         const args = [
+            '--extractor-args',
+            'youtube:player_client=tv_embedded,ios',
             '--no-playlist',
             '--encoding',
             'utf-8',
@@ -159,6 +161,7 @@ export class AudioService {
             caminhoArquivo,
             url,
         ];
+
 
         if (process.platform === 'win32') {
             const binDir = path.join(process.cwd(), 'bin');
