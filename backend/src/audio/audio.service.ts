@@ -1,10 +1,10 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
+import { randomUUID } from 'crypto';
 
 const execFileAsync = promisify(execFile);
 
@@ -141,8 +141,6 @@ export class AudioService {
         const caminhoArquivo = path.join(tempDir, `audio_${idUnico}.mp3`);
 
         const args = [
-            '--extractor-args',
-            'youtube:player_client=tv_embedded,ios',
             '--no-playlist',
             '--encoding',
             'utf-8',
@@ -161,7 +159,6 @@ export class AudioService {
             caminhoArquivo,
             url,
         ];
-
 
         if (process.platform === 'win32') {
             const binDir = path.join(process.cwd(), 'bin');
@@ -189,7 +186,6 @@ export class AudioService {
 
             return { caminhoArquivo, titulo: tituloLimpo };
         } catch (error: any) {
-            // Limpa sobras temporárias se der erro no meio do processo
             try {
                 const arquivosTemp = fs.readdirSync(tempDir);
                 for (const arq of arquivosTemp) {
@@ -199,19 +195,10 @@ export class AudioService {
                 }
             } catch { }
 
-            const stderr = error?.stderr || error?.message || '';
-            console.error('Erro detalhado do yt-dlp:', stderr);
-
-            if (stderr.includes('Sign in to confirm') || stderr.includes('bot')) {
-                throw new InternalServerErrorException(
-                    'O YouTube bloqueou temporariamente o IP do servidor. Configure cookies no yt-dlp.',
-                );
-            }
-
+            console.error('Erro detalhado do yt-dlp:', error?.stderr || error);
             throw new InternalServerErrorException(
                 'Não foi possível extrair o áudio.',
             );
         }
     }
-
 }
